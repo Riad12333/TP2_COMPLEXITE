@@ -1,0 +1,99 @@
+Réponses TP N°2 : La recherche d'éléments (Partie A)
+---------------------------------------------------
+
+1. Soit un tableau de n valeurs entières non triées :
+
+a. Fonction rechElets_TabNonTries :
+-----------------------------------
+int rechElets_TabNonTries(int T[], int n, int x) {
+    for (int i = 0; i < n; i++) {
+        if (T[i] == x) return 1;
+    }
+    return 0;
+}
+
+b. Complexité théorique :
+-------------------------
+- Meilleur cas : O(1)
+  L'élément x se trouve à la première case du tableau (T[0] == x). La boucle s'arrête immédiatement en 1 itération.
+
+- Pire cas : O(n)
+  L'élément x n'existe pas dans le tableau ou se trouve à la toute dernière case. Il faut parcourir les n éléments.
+
+
+2. Soit un tableau de n valeurs entières triées :
+
+2.1. Recherche séquentielle :
+-----------------------------
+a. Fonction rechElets_TabTries :
+int rechElets_TabTries(int T[], int n, int x) {
+    for (int i = 0; i < n; i++) {
+        if (T[i] == x) return 1;
+        if (T[i] > x) return 0; // Arrêt anticipé car le tableau est trié
+    }
+    return 0;
+}
+
+b. Complexité théorique :
+- Meilleur cas : O(1)
+  L'élément x est à la première case (ou T[0] > x). 1 comparaison.
+
+- Pire cas : O(n)
+  L'élément x est plus grand que tous les éléments (x > T[n-1]). On doit parcourir tout le tableau avant d'arrêter.
+
+2.2. Recherche Dichotomique :
+-----------------------------
+a. Fonction rechElets_Dicho :
+int rechElets_Dicho(int T[], int n, int x) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = (low + high) / 2;
+        if (T[mid] == x) return 1;
+        if (T[mid] < x) low = mid + 1;
+        else high = mid - 1;
+    }
+    return 0;
+}
+
+b. Complexité théorique :
+- Meilleur cas : O(1)
+  L'élément cherché est exactement au milieu du tableau dès la première comparaison.
+
+- Pire cas : O(log n)
+  L'élément est absent. A chaque étape, on divise l'espace de recherche par 2.
+  Exemple pour n=1 000 000, il faut environ 20 comparaisons (log2(1000000) ~ 19.9).
+
+
+3. Tableau des temps de recherche (en secondes) :
+-------------------------------------------------
+(Données issues de resultats_recherche.csv généré par le programme C)
+
+ N         | 100k     | 200k     | 400k     | 600k     | 800k     | 1M       | 1.2M     | 1.4M     | 1.6M     | 1.8M
+-----------|----------|----------|----------|----------|----------|----------|----------|----------|----------|----------
+NonTriés   |          |          |          |          |          |          |          |          |          |
+- Meilleur | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000
+- Pire     | 0.000216 | 0.000406 | 0.000794 | 0.001280 | 0.001610 | 0.002750 | 0.004490 | 0.006550 | 0.005770 | 0.006290
+-----------|----------|----------|----------|----------|----------|----------|----------|----------|----------|----------
+Triés      |          |          |          |          |          |          |          |          |          |
+- Meilleur | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000
+- Pire     | 0.000272 | 0.000438 | 0.000848 | 0.001310 | 0.001840 | 0.003430 | 0.006100 | 0.005880 | 0.006020 | 0.006570
+-----------|----------|----------|----------|----------|----------|----------|----------|----------|----------|----------
+Dicho      |          |          |          |          |          |          |          |          |          |
+- Meilleur | 0.0e-7   | 0.6e-7   | 0.6e-7   | 0.7e-7   | 0.7e-7   | 1.1e-7   | 2.0e-7   | 1.2e-7   | 1.1e-7   | 1.3e-7
+- Pire     | 0.6e-7   | 0.6e-7   | 0.6e-7   | 0.6e-7   | 0.8e-7   | 1.1e-7   | 1.7e-7   | 1.2e-7   | 1.2e-7   | 1.3e-7
+
+Note sur les valeurs nulles du Meilleur Cas : Les temps sont si rapides (quelques nanosecondes pour 1 opération) qu'ils sont inférieurs à la précision de l'horloge système (approx 15ms sur Windows sans boucle extensive), d'où les valeurs affichées à 0.000000. Pour la dichotomie, les valeurs sont extrêmement faibles (notation scientifique e-7)
+
+
+4. Représentation graphique :
+-----------------------------
+Le graphe représentant les variations de T(N) pour les 3 fonctions dans le pire cas a été généré sous le nom : 'graphe_comparaison_pire_cas.png'.
+
+
+5. Constats :
+-------------
+1. La recherche Dichotomique est extrêmement plus performante que les recherches séquentielles. Sur le graphe, sa courbe reste plate (proche de 0), ce qui confirme sa complexité logarithmique O(log n).
+
+2. Les recherches Linéaire (tableau non trié) et Séquentielle (tableau trié) ont des performances similaires dans le pire cas : elles croissent de manière linéaire (des droites sur le graphe). La complexité est bien proportionnelle à N (O(n)).
+
+3. Le tri du tableau n'apporte aucun gain significatif si on continue d'utiliser une recherche séquentielle (linéaire) dans le pire cas. La puissance du tableau trié ne se révèle que si on utilise la recherche dichotomique.
